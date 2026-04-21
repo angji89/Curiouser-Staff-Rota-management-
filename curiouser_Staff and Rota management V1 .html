@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Curiouser App — All Roles</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Serif+Display&display=swap');
+
+:root {
+  --bg: #3f4d51; --bg-dark: #2c3a3e; --bg-darker: #1e2a2e;
+  --card: #4a5f6a; --card2: #536d79;
+  --gold: #c98b2c; --gold-d: #c98b2c22; --gold-m: #c98b2c55;
+  --terra: #bf5f49; --terra-d: #bf5f4922;
+  --teal: #5c707a; --teal-d: #5c707a33;
+  --cream: #f7f2eb; --cm: #f7f2eb88; --cd: #f7f2eb33; --cf: #f7f2eb11;
+  --green: #4caf7d; --purple: #9b7cc8; --purple-d: #9b7cc822;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: #141e22;
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  padding: 30px 24px 60px;
+  overflow-x: auto;
+}
+
+h1 { color: var(--gold); font-family: 'DM Serif Display', serif; font-size: 28px; text-align: center; margin-bottom: 6px; }
+.subtitle { color: var(--cm); font-size: 14px; text-align: center; margin-bottom: 32px; }
+
+.stage {
+  display: flex; gap: 32px; justify-content: center; align-items: flex-start;
+  min-width: max-content; margin: 0 auto;
+}
+
+.phone-col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.role-label {
+  color: var(--cream); font-size: 12px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; display: flex; align-items: center; gap: 8px;
+}
+.role-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+.device {
+  width: 360px; height: 780px;
+  background: var(--bg); border-radius: 40px;
+  border: 2px solid #ffffff11; overflow: hidden;
+  position: relative; color: var(--cream);
+  box-shadow: 0 30px 70px #00000077, inset 0 1px 0 #ffffff0a;
+  font-size: 13px;
+}
+.notch {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 100px; height: 28px; background: var(--bg-darker);
+  border-radius: 0 0 16px 16px; z-index: 100;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.n-cam { width: 8px; height: 8px; border-radius: 50%; background: #0a1215; }
+.n-mic { width: 20px; height: 4px; border-radius: 2px; background: #0a1215; }
+
+/* SCREENS */
+.screen {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  display: none; flex-direction: column; background: var(--bg);
+}
+.screen.active { display: flex; animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+
+.sbody {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  padding-top: 42px; padding-bottom: 74px;
+  scrollbar-width: none;
+}
+.sbody::-webkit-scrollbar { display: none; }
+.scontent { padding-top: 52px; }
+
+/* TOPBAR */
+.topbar {
+  position: absolute; top: 28px; left: 0; right: 0;
+  padding: 10px 18px 8px; display: flex; align-items: center;
+  justify-content: space-between; background: var(--bg); z-index: 10;
+  border-bottom: 1px solid var(--cf);
+}
+.wm { font-family: 'DM Serif Display', serif; color: var(--gold); font-size: 20px; }
+.tb-r { font-size: 11px; color: var(--cm); font-weight: 500; }
+.tb-back { color: var(--gold); font-size: 13px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+
+/* NAV */
+.nav {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 74px;
+  background: var(--bg-dark); border-top: 1px solid var(--cf);
+  display: flex; justify-content: space-around; align-items: center;
+  padding: 6px 0 18px; z-index: 20;
+}
+.ni { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; opacity: 0.4; transition: opacity 0.2s; padding: 4px 10px; border-radius: 8px; }
+.ni:hover { opacity: 0.7; }
+.ni.on { opacity: 1; }
+.ni-icon { font-size: 19px; line-height: 1; }
+.ni-lbl { font-size: 9px; color: var(--cream); font-weight: 600; letter-spacing: 0.3px; }
+.ni.on .ni-lbl { color: var(--gold); }
+
+/* COMMON */
+.sec { font-size: 10px; font-weight: 700; color: var(--cm); letter-spacing: 1.5px; text-transform: uppercase; padding: 12px 16px 5px; }
+.card { background: var(--card); border-radius: 14px; padding: 13px; margin: 0 14px 10px; }
+.row { display: flex; align-items: center; padding: 9px 16px; border-bottom: 1px solid var(--cf); gap: 8px; cursor: pointer; transition: background 0.15s; }
+.row:hover { background: var(--cf); }
+.rt { font-size: 11px; color: var(--cm); min-width: 42px; font-weight: 500; }
+.rn { flex: 1; font-size: 12px; font-weight: 500; }
+.rn.x { text-decoration: line-through; opacity: 0.35; }
+.rp { font-size: 11px; color: var(--gold); }
+.lhdr { padding: 9px 16px 3px; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.badge { display: inline-flex; align-items: center; border-radius: 20px; font-size: 9px; font-weight: 700; padding: 2px 7px; white-space: nowrap; letter-spacing: 0.3px; }
+.bg { background: var(--gold-d); color: var(--gold); border: 1px solid var(--gold-m); }
+.br { background: var(--terra-d); color: var(--terra); border: 1px solid #bf5f4955; }
+.bt { background: var(--teal-d); color: #9dc4d4; border: 1px solid #5c707a55; }
+.bgy { background: var(--cf); color: var(--cm); border: 1px solid var(--cd); }
+.bpu { background: var(--purple-d); color: var(--purple); border: 1px solid #9b7cc855; }
+
+.dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.dg { background: var(--green); } .da { background: var(--gold); }
+.dr { background: var(--terra); } .dgr { background: #888; }
+
+.btn { border: none; border-radius: 11px; padding: 13px; font-size: 14px; font-weight: 700; color: var(--cream); cursor: pointer; width: 100%; font-family: inherit; transition: filter 0.15s, transform 0.1s; }
+.btn:hover { filter: brightness(1.1); }
+.btn:active { transform: scale(0.98); }
+.bg-btn { background: var(--gold); }
+.br-btn { background: var(--terra); }
+.bt-btn { background: var(--teal); }
+.bo-btn { background: transparent; border: 1.5px solid var(--cm); }
+.bstack { display: flex; flex-direction: column; gap: 9px; padding: 0 14px 14px; }
+.b2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; padding: 0 14px 12px; }
+
+.fi { background: var(--card); border: 1px solid var(--teal-d); border-radius: 9px; padding: 10px 11px; color: var(--cream); font-size: 13px; width: 100%; font-family: inherit; }
+.fi.m { color: var(--cm); }
+.fg { padding: 0 14px 10px; }
+.fr2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; padding: 0 14px 10px; }
+.fl { font-size: 10px; color: var(--cm); margin-bottom: 4px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; }
+
+/* stat cards */
+.sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; padding: 12px 14px; }
+.sc { background: var(--card); border-radius: 14px; padding: 13px; cursor: pointer; transition: transform 0.15s; }
+.sc:hover { transform: scale(0.97); }
+.si { font-size: 16px; margin-bottom: 7px; }
+.sn { font-size: 26px; font-weight: 700; color: var(--gold); line-height: 1; }
+.sn.g { color: var(--green); } .sn.r { color: var(--terra); } .sn.w { color: var(--cream); }
+.sl { font-size: 10px; color: var(--cm); margin-top: 3px; font-weight: 500; }
+
+/* weekly cal */
+.wnav { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px 4px; }
+.wrange { font-size: 13px; font-weight: 700; }
+.warr { background: var(--card); border: none; color: var(--cream); border-radius: 7px; width: 28px; height: 28px; cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+.warr:hover { background: var(--card2); }
+.wgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; padding: 4px 14px 8px; }
+.wd { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 3px; border-radius: 10px; cursor: pointer; transition: all 0.15s; }
+.wd:hover { background: var(--card); }
+.wd.sel { background: var(--gold); }
+.wdl { font-size: 9px; font-weight: 700; color: var(--cm); letter-spacing: 0.5px; }
+.wd.sel .wdl { color: var(--cream); }
+.wdn { font-size: 15px; font-weight: 700; line-height: 1; }
+.wdot { width: 4px; height: 4px; border-radius: 50%; background: var(--gold); }
+.wd.sel .wdot { background: var(--cream); }
+
+/* timeline */
+.tl { padding: 4px 14px 0; }
+.tslot { display: flex; gap: 8px; margin-bottom: 3px; }
+.ttime { font-size: 10px; color: var(--cm); min-width: 36px; padding-top: 11px; font-weight: 600; text-align: right; }
+.tline { display: flex; flex-direction: column; align-items: center; }
+.tdot { width: 9px; height: 9px; border-radius: 50%; background: var(--teal); margin-top: 13px; flex-shrink: 0; }
+.tvl { width: 2px; flex: 1; background: var(--cf); min-height: 8px; }
+.tev { flex: 1; background: var(--card); border-radius: 9px; padding: 9px 11px; margin-bottom: 4px; cursor: pointer; transition: background 0.15s; border-left: 3px solid var(--gold); }
+.tev:hover { background: var(--card2); }
+.tev.c1 { border-left-color: var(--gold); }
+.tev.c2 { border-left-color: var(--teal); }
+.tev.c3 { border-left-color: var(--terra); }
+.tev.c4 { border-left-color: var(--purple); }
+.tev.cx { opacity: 0.4; }
+.tt { font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+.tm { font-size: 10px; color: var(--cm); }
+
+/* status bar */
+.sbar { display: flex; gap: 5px; padding: 3px 14px 8px; flex-wrap: wrap; }
+.schip { background: var(--card); border-radius: 20px; padding: 3px 9px; font-size: 10px; display: flex; align-items: center; gap: 4px; color: var(--cm); font-weight: 500; }
+
+/* freelancer rows */
+.flr { display: flex; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--cf); gap: 9px; cursor: pointer; transition: background 0.15s; }
+.flr:hover { background: var(--cf); }
+.fln { flex: 1; font-size: 13px; font-weight: 500; }
+.cb { width: 18px; height: 18px; border: 2px solid var(--teal); border-radius: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 11px; transition: all 0.15s; }
+.cb.on { background: var(--gold); border-color: var(--gold); color: var(--cream); }
+
+/* attendance */
+.agrid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding: 8px 14px 12px; }
+.asum { background: var(--card); border-radius: 12px; padding: 11px; }
+.asn { font-size: 22px; font-weight: 700; }
+.asl { font-size: 10px; color: var(--cm); margin-top: 2px; font-weight: 500; }
+.arow { padding: 10px 14px; border-bottom: 1px solid var(--cf); cursor: pointer; }
+.arow:hover { background: var(--cf); }
+.atop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.an { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 5px; }
+.adets { display: flex; gap: 10px; flex-wrap: wrap; }
+.ait { font-size: 11px; color: var(--cm); }
+.ait b { color: var(--cream); font-weight: 600; }
+
+/* toggles */
+.trow { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--cf); }
+.trow:last-child { border-bottom: none; }
+.tlbl { font-size: 12px; font-weight: 500; }
+.tog { width: 40px; height: 23px; border-radius: 12px; position: relative; flex-shrink: 0; cursor: pointer; transition: background 0.2s; }
+.tog.on { background: var(--gold); }
+.tog.off { background: var(--teal-d); border: 1px solid var(--teal); }
+.tthumb { width: 17px; height: 17px; border-radius: 50%; background: var(--cream); position: absolute; top: 3px; transition: left 0.2s; }
+.tog.on .tthumb { left: 20px; }
+.tog.off .tthumb { left: 3px; }
+
+/* user rows */
+.urow { display: flex; align-items: center; padding: 11px 14px; border-bottom: 1px solid var(--cf); gap: 10px; cursor: pointer; transition: background 0.15s; }
+.urow:hover { background: var(--cf); }
+.av { width: 36px; height: 36px; border-radius: 50%; background: var(--teal); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.ui { flex: 1; }
+.un { font-size: 13px; font-weight: 600; }
+.ur { font-size: 11px; color: var(--cm); }
+.ebtn { background: var(--card); border: 1px solid var(--teal-d); border-radius: 7px; color: var(--cm); font-size: 11px; padding: 4px 10px; cursor: pointer; font-family: inherit; font-weight: 600; }
+
+/* detail overlay */
+.ov { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: var(--bg); z-index: 50; display: none; flex-direction: column; animation: fadeIn 0.2s ease; }
+.ov.open { display: flex; }
+.dcard { background: var(--card); border-radius: 14px; margin: 8px 14px 10px; overflow: hidden; }
+.dr2 { display: flex; justify-content: space-between; align-items: center; padding: 10px 13px; border-bottom: 1px solid var(--cf); }
+.dr2:last-child { border-bottom: none; }
+.dk { color: var(--cm); font-size: 12px; }
+.dv { font-size: 12px; font-weight: 600; }
+
+/* clock states */
+.bigtime { font-size: 40px; font-weight: 700; text-align: center; padding: 8px 0 2px; font-family: 'DM Serif Display', serif; }
+.timesub { font-size: 11px; color: var(--cm); text-align: center; margin-bottom: 12px; font-weight: 500; }
+.srow { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--cf); }
+.srow:last-child { border-bottom: none; }
+.sk { color: var(--cm); font-size: 12px; }
+.sv { font-size: 12px; font-weight: 700; }
+
+/* notif */
+.nb { background: var(--gold-d); border: 1px solid var(--gold-m); border-radius: 12px; padding: 11px 13px; margin: 10px 14px; display: flex; align-items: center; gap: 10px; }
+
+/* shift cards */
+.shc { background: var(--card); border-radius: 14px; padding: 13px; margin: 0 14px 9px; cursor: pointer; transition: all 0.15s; border: 1px solid transparent; }
+.shc:hover { background: var(--card2); border-color: var(--cf); }
+.shct { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 7px; }
+.shcd { font-size: 14px; font-weight: 700; }
+.shcs { font-size: 11px; color: var(--cm); margin-top: 2px; }
+.shcn { font-size: 13px; font-weight: 600; }
+.shca { font-size: 11px; color: var(--cm); margin-top: 2px; }
+
+/* settings rows */
+.setrow { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px; border-bottom: 1px solid var(--cf); cursor: pointer; transition: background 0.15s; }
+.setrow:hover { background: var(--cf); }
+.chev { color: var(--cd); font-size: 16px; }
+
+/* profile */
+.pstrip { background: var(--card); border-radius: 14px; margin: 10px 14px; padding: 13px; display: flex; align-items: center; gap: 10px; }
+.awrap { margin-left: auto; display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--gold); font-weight: 600; }
+
+/* deadline */
+.dlbox { background: #c98b2c10; border: 1px solid var(--gold-m); border-radius: 11px; padding: 10px 13px; margin: 0 14px 12px; display: flex; align-items: center; gap: 9px; }
+
+/* toast */
+.toast { position: absolute; bottom: 82px; left: 50%; transform: translateX(-50%); background: var(--bg-darker); border: 1px solid var(--gold-m); color: var(--cream); padding: 9px 18px; border-radius: 20px; font-size: 12px; font-weight: 600; z-index: 200; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
+.toast.show { opacity: 1; }
+
+/* LOGIN */
+.login-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px 24px; height: 100%; background: var(--bg); }
+.login-wm { font-family: 'DM Serif Display', serif; color: var(--gold); font-size: 34px; margin-bottom: 6px; letter-spacing: 1px; }
+.login-sub { color: var(--cm); font-size: 13px; margin-bottom: 36px; text-align: center; line-height: 1.6; }
+.login-field { background: var(--card); border: 1px solid var(--teal-d); border-radius: 11px; padding: 12px 14px; color: var(--cream); font-size: 14px; width: 100%; font-family: inherit; margin-bottom: 10px; }
+.login-field::placeholder { color: var(--cm); }
+.login-hint { font-size: 11px; color: var(--cm); margin-bottom: 18px; text-align: center; line-height: 1.7; }
+.login-hint b { color: var(--gold); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<h1>Curiouser</h1>
+<p class="subtitle">Staff Management App · Three Role Views · Tap login to enter each view</p>
+
+<div class="stage">
+
+  <!-- ============================================================ -->
+  <!-- ADMIN PHONE -->
+  <!-- ============================================================ -->
+  <div class="phone-col">
+    <div class="role-label"><div class="role-dot" style="background:var(--gold)"></div>Admin · Employer View</div>
+    <div class="device" id="A">
+      <div class="notch"><div class="n-cam"></div><div class="n-mic"></div></div>
+      <div class="toast" id="A-toast"></div>
+
+      <!-- LOGIN -->
+      <div class="screen active" id="A-login">
+        <div class="login-screen">
+          <div class="login-wm">Curiouser</div>
+          <div class="login-sub">Staff scheduling & rota management</div>
+          <input class="login-field" placeholder="Email" value="margot@curiouser.co.uk" readonly />
+          <input class="login-field" placeholder="Password" type="password" value="••••••••" readonly />
+          <div class="login-hint">Logging in as <b>Margot</b><br>Role identified: <b>Admin</b></div>
+          <button class="btn bg-btn" onclick="As('A-dashboard')">Sign In</button>
+        </div>
+      </div>
+
+      <!-- DASHBOARD -->
+      <div class="screen" id="A-dashboard">
+        <div class="topbar"><div class="wm">Curiouser</div><div class="tb-r">Mon 21 Apr</div></div>
+        <div class="sbody"><div class="scontent">
+          <div class="sgrid">
+            <div class="sc" onclick="As('A-rota')"><div class="si">📅</div><div class="sn w">12</div><div class="sl">Today's Shifts</div></div>
+            <div class="sc" onclick="As('A-shifts')"><div class="si">⏳</div><div class="sn">4</div><div class="sl">Pending Responses</div></div>
+            <div class="sc" onclick="As('A-shifts')"><div class="si">⚠</div><div class="sn r">2</div><div class="sl">Unfilled Shifts</div></div>
+            <div class="sc" onclick="As('A-attend')"><div class="si">👥</div><div class="sn g">8</div><div class="sl">Staff on Duty</div></div>
+          </div>
+          <div class="sec">Today's Rota</div>
+          <div class="lhdr" style="color:var(--gold)">● Curiouser</div>
+          <div class="row" onclick="Adetail('Baby Art','09:30–11:00','Curiouser','Class','Tegan, Erry','0–18m','Active')"><span class="rt">09:30</span><span class="rn">Baby Art</span><span class="rp">Tegan, Erry</span></div>
+          <div class="row" onclick="Adetail('MML Class','11:00–12:00','Curiouser','Class','Hannah, Joe','2–4 yrs','Active')"><span class="rt">11:00</span><span class="rn">MML Class</span><span class="rp">Hannah, Joe</span></div>
+          <div class="row" onclick="Adetail('Discoveries','16:15–17:30','Curiouser','Class','Margot','3–5 yrs','Active')"><span class="rt">16:15</span><span class="rn">Discoveries</span><span class="rp">Margot</span></div>
+          <div class="lhdr" style="color:var(--teal)">● Harmony</div>
+          <div class="row" onclick="Adetail('Baby Music','09:30–10:30','Harmony','Class','Joe, George','0–18m','Active')"><span class="rt">09:30</span><span class="rn">Baby Music</span><span class="rp">Joe, George</span></div>
+          <div class="lhdr" style="color:var(--terra)">● Discovery</div>
+          <div class="row" onclick="Adetail('Drama 2–4','15:30–16:15','Discovery','Class','Joe, Tegan','2–4 yrs','Active')"><span class="rt">15:30</span><span class="rn">Drama 2–4</span><span class="rp">Joe, Tegan</span></div>
+          <div class="lhdr" style="color:var(--purple)">● Creativity</div>
+          <div class="row" onclick="Adetail('Science 3–4','15:25–16:15','Creativity','Class','Tegan','3–4 yrs','Active')"><span class="rt">15:25</span><span class="rn">Science 3–4</span><span class="rp">Tegan</span></div>
+          <div class="row" onclick="Adetail('Cooking 4–6','16:15–17:30','Creativity','Class','Tegan','4–6 yrs','Active')"><span class="rt">16:15</span><span class="rn">Cooking 4–6</span><span class="rp">Tegan</span></div>
+        </div></div>
+        <div class="nav">
+          <div class="ni on" id="An-dash" onclick="As('A-dashboard')"><div class="ni-icon">⊞</div><div class="ni-lbl">Dashboard</div></div>
+          <div class="ni" id="An-rota" onclick="As('A-rota')"><div class="ni-icon">📅</div><div class="ni-lbl">Rota</div></div>
+          <div class="ni" id="An-shifts" onclick="As('A-shifts')"><div class="ni-icon">＋</div><div class="ni-lbl">Shifts</div></div>
+          <div class="ni" id="An-attend" onclick="As('A-attend')"><div class="ni-icon">⏱</div><div class="ni-lbl">Attendance</div></div>
+          <div class="ni" id="An-settings" onclick="As('A-settings')"><div class="ni-icon">⚙</div><div class="ni-lbl">Settings</div></div>
+        </div>
+      </div>
+
+      <!-- ROTA -->
+      <div class="screen" id="A-rota">
+        <div class="topbar"><div class="wm">Curiouser</div><div class="tb-r">Rota</div></div>
+        <div class="sbody"><div class="scontent">
+          <div class="wnav">
+            <button class="warr" onclick="Awchg(-1)">‹</button>
+            <div class="wrange" id="A-wrange">21–27 Apr 2026</div>
+            <button class="warr" onclick="Awchg(1)">›</button>
+          </div>
+          <div class="wgrid" id="A-wgrid"></div>
+          <div class="sbar">
+            <div class="schip"><span class="dot da"></span>Mrinal — Holiday</div>
+            <div class="schip"><span class="dot dg"></span>Hannah — Part-time</div>
+            <div class="schip"><span class="dot dgr"></span>Tiger — Freelance</div>
+          </div>
+          <div id="A-tl"></div>
+          <div class="sec">Reception Rota</div>
+          <div class="row"><span class="rt">09:00</span><span class="rn">Tiger</span><span class="rp">09:00–13:30</span></div>
+          <div class="row"><span class="rt">13:30</span><span class="rn">Joe</span><span class="rp">13:30–14:30</span></div>
+          <div class="row"><span class="rt">14:30</span><span class="rn">Tiger</span><span class="rp">14:30–17:30</span></div>
+          <div class="sec">Lunch Rota</div>
+          <div class="row"><span class="rt">12:30</span><span class="rn">Margot, Joe, Hannah</span><span class="rp">–13:30</span></div>
+          <div class="row"><span class="rt">13:30</span><span class="rn">Tiger</span><span class="rp">–14:30</span></div>
+        </div></div>
+        <div class="nav">
+          <div class="ni" id="An-dash2" onclick="As('A-dashboard')"><div class="ni-icon">⊞</div><div class="ni-lbl">Dashboard</div></div>
+          <div class="ni on" id="An-rota2" onclick="As('A-rota')"><div class="ni-icon">📅</div><div class="ni-lbl">Rota</div></div>
+          <div class="ni" onclick="As('A-shifts')"><div class="ni-icon">＋</div><div class="ni-lbl">Shifts</div></div>
+          <div class="ni" onclick="As('A-attend')"><div class="ni-icon">⏱</div><div class="ni-lbl">Attendance</div></div>
+          <div class="ni" onclick="As('A-settings')"><div class="ni-icon">⚙</div><div class="ni-lbl">Settings</div></div>
+        </div>
+      </div>
+
+      <!-- SHIFTS -->
+      <div class="screen" id="A-shifts">
+        <div class="topbar"><div class="wm">Curiouser</div><div class="tb-r">Shifts</div></div>
+        <div class="sbody"><div class="scontent">
+          <div class="sec">Pending Responses</div>
+          <div class="shc" onclick="As('A-create')">
+            <div class="shct"><div><div class="shcd">Fri, 25 Apr</div><div class="shcs">09:30–11:00 · Curiouser</div></div><span class="badge bgy">Pending</span></div>
+            <div class="shcn">Baby Art</div><div class="shca">Waiting: Tegan, Margot</div>
+          </div>
+          <div class="shc" onclick="Atoast('Shift request sent to Erry')">
+            <div class="shct"><div><div class="shcd">Sat, 26 Apr</div><div class="shcs">10:00–13:00 · External</div></div><span class="badge bgy">Pending</span></div>
+            <div class="shcn">Birthday Party</div><div class="shca">Waiting: Erry</div>
+          </div>
+          <div class="sec">Unfilled Shifts</div>
+          <div class="shc" onclick="As('A-create')">
+            <div class="shct"><div><div class="shcd">Thu, 24 Apr</div><div class="shcs">16:00–17:30 · Discovery</div></div><span class="badge br">Unfilled</span></div>
+            <div class="shcn">Drama & Science</div><div class="shca">Tap to reassign</div>
+          </div>
+          <div style="padding:10px 14px 6px"><button class="btn bg-btn" onclick="As('A-create')">+ Create New Shift</button></div>
+        </div></div>
+        <div class="nav">
+          <div class="ni" onclick="As('A-dashboard')"><div class="ni-icon">⊞</div><div class="ni-lbl">Dashboard</div></div>
+          <div class="ni" onclick="As('A-rota')"><div class="ni-icon">📅</div><div class="ni-lbl">Rota</div></div>
+          <div class="ni on" onclick="As('A-shifts')"><div class="ni-icon">＋</div><div class="ni-lbl">Shifts</div></div>
+          <div class="ni" onclick="As('A-attend')"><div class="ni-icon">⏱</div><div class="ni-lbl">Attendance</div></div>
+          <div class="ni" onclick="As('A-settings')"><div class="ni-icon">⚙</div><div class="ni-lbl">Settings</div></div>
+        </div>
+      </div>
+
+      <!-- CREATE SHIFT -->
+      <div class="screen" id="A-create">
+        <div class="topbar"><div class="tb-back" onclick="As('A-shifts')">‹ Back</div><div class="wm">Curiouser</div><div style="width:50px"></div></div>
+        <div class="sbody"><div class="scontent">
+          <div class="sec">New Shift</div>
+          <div class="fr2"><div><div class="fl">Date</div><input class="fi" value="25 Apr 2026"/></div><div><div class="fl">Type</div><select class="fi" style="appearance:none"><option>Class</option><option>Party</option><option>Event</option><option>Camp</option></select></div></div>
+          <div class="fr2"><div><div class="fl">Start</div><input class="fi" value="09:30"/></div><div><div class="fl">End</div><input class="fi" value="11:00"/></div></div>
+          <div class="fg"><div class="fl">Location</div><select class="fi" style="appearance:none"><option>Curiouser</option><option>Harmony</option><option>Discovery</option><option>Creativity</option><option>External</option></select></div>
+          <div class="fg"><div class="fl">Class Name</div><input class="fi" value="Baby Art"/></div>
+          <div class="fg"><div class="fl">Age Group</div><input class="fi" value="0–18 months"/></div>
+          <div class="sec">Select Freelancers</div>
+          <div class="flr" onclick="Atogcb(this)"><div class="cb on">✓</div><div class="fln">Tegan</div><span class="dot dg"></span><span style="font-size:10px;color:var(--green);margin-left:3px;font-weight:600">Available</span></div>
+          <div class="flr" onclick="Atogcb(this)"><div class="cb on">✓</div><div class="fln">Erry</div><span class="dot dg"></span><span style="font-size:10px;color:var(--green);margin-left:3px;font-weight:600">Available</span></div>
+          <div class="flr" onclick="Atogcb(this)"><div class="cb"></div><div class="fln">Joe</div><span class="dot dgr"></span><span style="font-size:10px;color:var(--cm);margin-left:3px;font-weight:600">Unknown</span></div>
+          <div class="flr" onclick="Atogcb(this)"><div class="cb"></div><div class="fln">Tiger</div><span class="dot dr"></span><span style="font-size:10px;color:var(--terra);margin-left:3px;font-weight:600">Unavailable</span></div>
+          <div class="flr" onclick="Atogcb(this)"><div class="cb on">✓</div><div class="fln">Margot</div><span class="dot dg"></span><span style="font-size:10px;color:var(--green);margin-left:3px;font-weight:600">Available</span></div>
+          <div class="fg" style="margin-top:10px"><div class="fl">Response Deadline</div><input class="fi m" value="23 Apr 2026, 18:00"/></div>
+          <div style="padding:8px 14px 18px"><button class="btn bg-btn" onclick="Atoast('Requests sent to Tegan, Erry & Margot');As('A-shifts')">Send Shift Requests</button></div>
+        </div></div>
+      </div>
+
+      <!-- ATTENDANCE -->
+      <div class="screen" id="A-attend">
+        <div class="topbar"><div class="wm">Curiouser</div><div class="tb-r">Attendance</div></div>
+        <div class="sbody"><div class="scontent">
+          <div style="padding:8px 14px 10px;display:flex;gap:7px">
+            <input class="fi" style="flex:1;font-size:12px" value="21–25 Apr 2026"/>
+            <div style="background:var(--gold);border-radius:9px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;color:var(--cream)" onclick="Atoast('Filter applied')">Filter</div>
+          </div>
+          <div class="agrid">
+            <div class="asum"><div class="asn">11</div><div class="asl">Total Staff</div></div>
+            <div class="asum"><div class="asn" style="color:var(--gold)">8</div><div class="asl">On Time</div></div>
+            <div class="asum"><div class="asn" style="color:var(--terra)">2</div><div class="asl">Late</div></div>
+            <div class="asum"><div class="asn" style="color:#888">1</div><div class="asl">Absent</div></div>
+          </div>
+          <div class="sec">Staff Log — Mon 21 Apr</div>
+          <div class="arow"><div class="atop"><div class="an">Tegan <span class="badge bt">Freelancer</span></div><span class="badge bg">On Time</span></div><div class="adets"><div class="ait">In: <b>09:28</b></div><div class="ait">Out: <b>16:45</b></div><div class="ait">Break: <b>45m</b></div><div class="ait">Total: <b>6h 32m</b></div></div></div>
+          <div class="arow"><div class="atop"><div class="an">Hannah <span class="badge bpu">Part-Time</span></div><span class="badge br">Late</span></div><div class="adets"><div class="ait">In: <b>09:47</b></div><div class="ait">Out: <b>15:00</b></div><div class="ait">Break: <b>30m</b></div><div class="ait">Total: <b>4h 43m</b></div></div></div>
+          <div class="arow"><div class="atop"><div class="an">Joe <span class="badge bg">Full-Time</span></div><span class="badge bg">On Time</span></div><div class="adets"><div class="ait">In: <b>09:00</b></div><div class="ait">Out: <b>17:30</b></div><div class="ait">Break: <b>60m</b></div><div class="ait">Total: <b>7h 30m</b></div></div></div>
+          <div class="arow"><div class="atop"><div class="an">Tiger <span class="badge bt">Freelancer</span></div><span class="badge bgy">Absent</span></div><div class="adets"><div class="ait" style="color:var(--cd)">No clock-in recorded</div></div></div>
+          <div class="arow"><div class="atop"><div class="an">Margot <span class="badge bg">Full-Time</span></div><span class="badge bg">On Time</span></div><div class="adets"><div class="ait">In: <b>08:55</b></div><div class="ait">Out: <b>17:00</b></div><div class="ait">Break: <b>45m</b></div><div class="ait">Total: <b>7h 20m</b></div></div></div>
+        </div></div>
+        <div class="nav">
+          <div class="ni" onclick="As('A-dashboard')"><div class="ni-icon">⊞</div><div class="ni-lbl">Dashboard</div></div>
+          <div class="ni" onclick="As('A-rota')"><div class="ni-icon">📅</div><div class="ni-lbl">Rota</div></div>
+          <div class="ni" onclick="As('A-shifts')"><div class="ni-icon">＋</div><div class="ni-lbl">Shifts</div></div>
+          <div class="ni on" onclick="As('A-attend')"><div class="ni-icon">⏱</div><div class="ni-lbl">Attendance</div></div>
+          <div class="ni" onclick="As('A-settings')"><div class="ni-icon">⚙</div><div class="ni-lbl">Settings</div></div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="screen" id="A-settings">
+        <div class="topbar"><div class="wm">Curiouser</div><div class="tb-r">Settings</div></div>
+        <div class="sbody"><div class="scontent">
+          <div class="sec">User Management</div>
+          <div class="urow" onclick="Atogperm()"><div class="av" style="background:#c98b2c33;color:var(--gold)">MR</div><div class="ui"><div class="un">Margot</div><div class="ur">Admin</div></div><button class="ebtn">Edit</button></div>
+          <div class="urow" onclick="Atogperm()"><div class="av">TG</div><div class="ui"><div class="un">Tegan</div><div class="ur">Freelancer</div></div><button class="ebtn">Edit</button></div>
+          <div class="urow" onclick="Atogperm()"><div class="av">HN</div><div class="ui"><div class="un">Hannah</div><div class="ur">Part-Time</div></div><button class="ebtn">Edit</button></div>
+          <div class="urow" onclick="Atogperm()"><div class="av">JO</div><div class="ui"><div class="un">Joe</div><div class="ur">Full-Time</div></div><button class="ebtn">Edit</button></div>
+          <div id="A-perm" style="display:none">
+            <div class="card" style="margin-top:4px">
+              <div style="font-size:10px;color:var(--cm);margin-bottom:10px;font-weight:700">EDITING: TEGAN · PERMISSIONS</div>
+              <div class="fg" style="padding:0 0 10px"><div class="fl">Role</div><select class="fi" style="appearance:none"><option>Freelancer</option><option>Part-Time</option><option>Full-Time</option><option>Admin</option></select></div>
+              <div class="trow"><span class="tlbl">View Rota</span><div class="tog on" onclick="Atogtog(this)"><div class="tthumb"></div></div></div>
+              <div class="trow"><span class="tlbl">Receive Shift Requests</span><div class="tog on" onclick="Atogtog(this)"><div class="tthumb"></div></div></div>
+              <div class="trow"><span class="tlbl">Clock In / Out</span><div class="tog on" onclick="Atogtog(this)"><div class="tthumb"></div></div></div>
+              <div class="trow"><span class="tlbl">View Attendance</span><div class="tog off" onclick="Atogtog(this)"><div class="tthumb"></div></div></div>
+              <div class="trow"><span class="tlbl">Manage Shifts</span><div class="tog off" onclick="Atogtog(this)"><div class="tthumb"></div></div></div>
+              <div style="padding-top:12px"><button class="btn bg-btn" onclick="Atoast('Permissions saved')">Save Changes</button></div>
+            </div>
+          </div>
+          <div class="sec" style="margin-top:6px">App Settings</div>
+          <div class="setrow" onclick="Atoast('Opening notifications')"><span style="font-size:13px;font-weight:500">Notification Preferences</span><span class="chev">›</span></div>
+          <div class="setrow" onclick="Atoast('Opening deadline settings')"><span style="font-size:13px;font-weight:500">Default Response Deadline</span><span class="chev">›</span></div>
+          <div class="setrow" onclick="Atoast('Opening locations manager')"><span style="font-size:13px;font-weight:500">Manage Locations</span><span class="chev">›</span></div>
+        </div></div>
+        <div class="nav">
+          <div class="ni" onclick="As('A-dashboard')"><div class="ni-icon">⊞</div><div class="ni-lbl">Dashboard</div></div>
+          <div class="ni" onclick="As('A-rota')"><div class="ni-icon">📅</div><div class="ni-lbl">Rota</div></div>
+          <div class="ni" onclick="As('A-shifts')"><div class="ni-icon">＋</div><div class="ni-lbl">Shifts</div></div>
+          <div class="ni" onclick="As('A-attend')"><div class="ni-icon">⏱</div><div class="ni-lbl">Attendance</div></div>
+          <div class="ni on" onclick="As('A-settings')"><div class="ni-icon">⚙</div><div class="ni-lbl">Settings</div></div>
+        </div>
+      </div>
+
+      <!-- SHIFT DETAIL OVERLAY -->
+      <div class="ov" id="A-detail">
+        <div class="topbar" style="position:relative;top:auto"><div class="tb-back" onclick="document.getElementById('A-detail').classList.remove('open')">‹ Back</div><div style="font-size:14px;font-weight:700" id="A-dtitle">Shift Detail</div><div style="width:50px"></div></div>
+        <div style="flex:1;overflow-y:auto;padding-bottom:20px">
+          <div class="dcard" style="margin-top:12px">
+            <div class="dr2"><span class="dk">Class</span><span class="dv" id="A-dc"></span></div>
+            <div class="dr2"><span class="dk">Time</span><span class="dv" id="A-dt"></span></div>
+            <div class="dr2"><span class="dk">Location</span><span class="dv" id="A-dl"></span></div>
+            <div class="dr2"><span class="dk">Type</span><span class="dv" id="A-dty"></span></div>
+            <div class="dr2"><span class="dk">Facilitator(s)</span><span class="dv" id="A-dp"></span></div>
+            <div class="dr2"><span class="dk">Age Group</span><span class="dv" id="A-da"></span></div>
+            <div class="dr2"><span class="dk">Status</span><span class="dv" id="A-ds"></span></div>
+          </div>
+          <div style="padding:4px 14px"><button class="btn bt-btn" onclick="Atoast('Editing shift...');document.getElementById('A-detail').classList.remove('open')">Edit Shift</button></div>
+        </div>
+      </div>
+    </div><!-- /device A -->
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- FREELANCER PHONE -->
+  <!-- ============================================================ -->
+  <div class="phone-col">
+    <div class="role-label"><div class="role-dot" style="background:var(--terra)"></div>Freelancer View</div>
+    <div class="device" id="F">
+      <div class="notch"><div class="n-cam"></div><div class="n-mic"></div></div>
+      <div class="toast" id="F-toast"></div>
+
+      <!-- LOGIN -->
+      <div class="screen active" id="F-login">
+        <div class="login-screen">
+          <div class="login-wm">Curiouser</div>
+          <div class="login-sub">Staff scheduling & rota management</div>
+          <input class="login-field" placeholder="Email" value="tegan@email.com" readonly />
+          <input class="login-field" placeholder="Password" type="password" value="••••••••" readonly />
+          <div class="login-hint">Logging in as <b>Tegan</b><br>Role identified: <b>Freelancer</b></div>
+          <button class="btn bg-btn" onclick="Fs('F-home')">Sign In</button>
+        </div>
+      </div>
+
+      <!-- HOME / MY SHIFTS -->
+      <div class="screen" id="F-home">
+        <div class="topbar"><div class="wm">Curiouser</div><div class="tb-r">My Shifts</div></div>
+        <div class="sbody"><div class="scontent">
+          <div class="pstrip">
+            <div class="av" style="background:#c98b2c33;color:var(--gold)">TG</div>
+            <div><div style="font-weight:700;font-size:14px">Tegan</div><div style="font-size:11px;color:var(--cm)">Freelance Facilitator</div></div>
+            <div class="awrap">
+              <div class="tog on" onclick="Ftogtog(this)"><div class="tthumb"></div></div>
+              Available
+            </div>
+          </div>
+
+          <div class="nb">
+            <span style="font-size:20px">🔔</span>
+            <div><div style="font-weight:700;font-size:13px">1 new shift request</div><div style="font-size:11px;color:var(--cm)">Respond before Wed 23 Apr</div></div>
+            <div style="margin-left:auto"><button class="btn bg-btn" style="padding:6px 12px;font-size:12px;width:auto" onclick="Fs('F-request')">View</button></div>
+          </div>
+
+          <div class="sec">Confirmed Shifts</div>
+          <div class="shc" onclick="Fs('F-clockin')">
+            <div class="shct"><div><div class="shcd">Mon, 21 Apr · Today</div><div class="shcs">09:30–11:00 · Curiouser</div></div><span class="badge bg">Today</span></div>
+            <div class="shcn">Baby Art</div><div class="shca">Ages 0–18 months · Tap to clock in</div>
+          </div>
+          <div class="shc">
+            <div class="shct"><div><div class="shcd">Sat, 26 Apr</div><div class="shcs">10:00–13:00 · External</div></div><span class="badge bg">Confirmed</span></div>
+            <div class="shcn">Birthday Party</div><div class="shca">Mixed ages · Kensington</div>
+          </div>
+
+          <div class="sec">Past Shifts</div>
+          <div class="shc">
+            <div class="shct"><div><div class="shcd">Fri, 18 Apr</div><div class="shcs">16:15–17:30 · Discovery</div></div><span class="badge bt">Completed</span></div>
+            <div class="shcn">Drama 2–4</div><div class="shca">Ages 2–4 years</div>
+          </div>
+        </div></div>
+        <div class="nav">
+          <div class="ni on" onclick="Fs('F-home')"><div class="ni-icon">🗓</div><div class="ni-lbl">My Shifts</div></div>
+          <div class="ni" onclick="Fs('F-request')"><div class="ni-icon">🔔</div><div class="ni-lbl">Requests</div></div>
+          <div class="ni" onclick="Fs('F-clockin')"><div class="ni-icon">⏱</div><div class="ni-lbl">Clock In</div></div>
+          <div class="ni" onclick="Fs('F-rota')"><div class="ni-icon">📅</div><div class="ni-lbl">Rota</div></div>
+        </div>
+      </div>
+
+      <!-- SHIFT REQUEST -->
+      <div class="screen" id="F-request">
+        <div class="topbar"><div class="wm">Curiouser</div><div class="tb-r">Requests</div></div>
+        <div class="sbody"><div class="scontent">
+          <div class="nb" style="margin-bottom:4px">
+            <span style="font-size:20px">🔔</span>
+            <div><div style="font-weight:700;font-size:13px">New shift request</div><div style="font-size:11px;color:var(--cm)">From Margot · Curiouser</div></div>
+          </div>
+          <div class="dcard">
+            <div class="dr2"><span class="dk">Date</span><span class="dv">Fri, 25 Apr 2026</span></div>
+            <div class="dr2"><span class="dk">Time</span><span class="dv">09:30–11:00</span></div>
+            <div class="dr2"><span class="dk">Location</span><span class="dv">Curiouser</span></div>
+            <div class="dr2"><span class="dk">Type</span><span class="dv"><span class="badge bt">Class</span></span></div>
+            <div class="dr2"><span class="dk">Class</span><span class="dv">Baby Art</span></div>
+            <div class="dr2"><span class="dk">Age Group</span><span class="dv">0–18 months</span></div>
+          </div>
+          <div class="dlbox">
+            <span style="font-size:18px">⏰</span>
+            <div><div style="font-size:11px;color:var(--cm)">Respond by</div><div style="font-size:14px;font-weight:700;color:var(--gold)">Wed 23 Apr, 18:00</div></div>
+          </div>
+          <div class="bstack">
+            <button class="btn bg-btn" onclick="Ftoast('Shift accepted! Added to your schedule');Fs('F-home')">Accept Shift</button>
+            <button class="btn br-btn" onclick="Ftoast('Shift declined');Fs('F-home')">Decline</button>
+            <button class="btn bo-btn" onclick="Ftoast('Reminder set — respond before deadline')">Respond Later</button>
+          </div>
+        </div></div>
+        <div class="nav">
+          <div class="ni" onclick="Fs('F-home')"><div class="ni-icon">🗓</div><div class="ni-lbl">My Shifts</div></div>
+          <div class="ni on" onclick="Fs('F-request')"><div class="ni-icon">🔔</div><div class="ni-lbl">Requests</div></div>
+          <div class="ni" onclick="Fs('F-clockin')"><div class="ni-icon">⏱</div><div class="ni-lbl">Clock In</div></div>
+          <div class="ni" onclick="Fs('F-rota')"><div class="ni-icon">📅</div><div class="ni-lbl">Rota</div></div>
+        </div>
+      </div>
+
+      <!-- CLOCK IN -->
+      <div class="screen" id="F-clockin">
+        <div class="topbar"><div class="wm">Curiouser</div><div class="tb-r">Clock In/Out</div></div>
+        <div class="sbody"><div class="scontent">
+          <div class="card">
+            <div style="font-size:10px;color:var(--cm);margin-bottom:4px;text-transform:uppercase;letter-spacing:1px;font-weight:700">Today's Shift</div>
+            <div style="font-weight:700;font-size:15px">Baby Art — Curiouser</div>
+            <div style="font-size:12px;color:var(--cm);margin-top:3px">09:30–11:00 · Mon 21 Apr</div>
+          </div>
+          <div id="F-cs1">
+            <div style="padding:16px 14px 8px;text-align:center;font-size:11px;color:var(--cm);font-weight:600">Not yet clocked in</div>
+            <div style="padding:0 14px 12px"><button class="btn bg-btn" style="font-size:17px;padding:19px" onclick="Fclockin()">Clock In</button></div>
+          </div>
+          <div id="F-cs2" style="display:none">
+            <div class="bigtime" id="F-ct">09:31</div>
+            <div class="timesub">Clocked in</div>
+            <div class="b2">
+              <button class="btn bt-btn" onclick="Fbreak()">Start Lunch Break</button>
+              <button class="btn br-btn" onclick="Fclockout()">Clock Out</button>
+            </div>
+          </div>
+          <div id="F-cs3" style="display:none">
+            <div class="bigtime" style="color:var(--gold)" id="F-bt">00:00</div>
+            <div class="timesub">On lunch break</div>
+            <div style="padding:4px 14px 14px"><button class="btn bg-btn" onclick="Fresume()">Resume Work</button></div>
+          </div>
+          <div id="F-cs4" style="display:none">
+            <div class="card">
+              <div style="font-size:10px;color:var(--cm);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;font-weight:700">Shift Summary</div>
+              <div class="srow"><span class="sk">Clocked In</span><span class="sv">09:31</span></div>
+              <div class="srow"><span class="sk">Clocked Out</span><span class="sv">16:45</span></div>
+              <div class="srow"><span class="sk">Break Duration</span><span class="sv">45 min</span></div>
+              <div class="srow"><span class="sk">Total Hours</span><span class="sv" style="color:var(--gold);font-size:15px">6h 29min</span></div>
+            </div>
+          </div>
+        </div></div>
+        <div class="nav">
+          <div class="ni" onclick="Fs('F-home')"><div class="ni-icon">🗓</div><div class="ni-lbl">My Shifts</div></div>
+          <div class="ni" onclick="Fs('F-request')"><div class="ni-icon">🔔</div><div class="ni-lbl">Requests</div></div>
+          <div class="ni on" onclick="Fs('F-clockin')"><div class="ni-icon">⏱</div><div class="ni-lbl">Clock In</div></div>
+          <div class="ni" onclick="Fs('F-rota')"><div class="ni-icon">📅</div><div class="ni-lbl">Rota</div></div>
+        </div>
+      </div>
+
+      <!-- ROTA (read only for freelancer — only their location/shifts) -->
+      <div class="screen" id="F-rota">
+        <div class="topbar"><div class="wm">Curiouser</div><div class="tb-r">Rota</div></div>
+        <div class="sbody"><div class="scontent">
+          <div class="wnav">
+            <button class="warr" onclick="Fwchg(-1)">‹</button>
+            <div class="wrange" id="F-wrange">21–27 Apr 2026</div>
+            <button class="warr" onclick="Fwchg(1)">›</button>
+          </div>
+          <div class="wgrid" id="F-wgrid"></div>
+          <div id="F-tl"></div>
+        </div></div>
+        <div class="nav">
+          <div class="ni" onclick="Fs('F-home')"><div class="ni-icon">🗓</div><div class="ni-lbl">My Shifts</div></div>
+          <div class="ni" onclick="Fs('F-request')"><div class="ni-icon">🔔</div><div class="ni-lbl">Requests</div></div>
+          <div class="ni" onclick="Fs('F-clockin')"><div class="ni-icon">⏱</div><div class="ni-lbl">Clock In</div></div>
+          <div class="ni on" onclick="Fs('F-rota')"><div class="ni-icon">📅</div><div class="ni-lbl">Rota</div></div>
+        </div>
+      </div>
+    </div><!-- /device F -->
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- STAFF PHONE -->
+  <!-- ============================================================ -->
+  <div class="phone-col">
+    <div class="role-label"><div class="role-dot" style="background:var(--teal)"></div>Staff View · Part/Full-Time</div>
+    <div class="device" id="S">
+      <div class="notch"><div class="n-cam"></div><div class="n-mic"></div></div>
+      <div class="toast" id="S-toast"></div>
+
+      <!-- LOGIN -->
+      <div class="screen active" id="S-login">
+        <div class="login-screen">
+          <div class="login-wm">Curiouser</div>
+          <div class="login-sub">Staff scheduling & rota management</div>
+          <input class="login-field" placeholder="Email" value="hannah@curiouser.co.uk" readonly />
+          <input class="login-field" placeholder="Password" type="password" value="••••••••" readonly />
+          <div class="login-hint">Logging in as <b>Hannah</b><br>Role identified: <b>Part-Time Staff</b></div>
+          <button class="btn bg-btn" onclick="Ss('S-home')">Sign In</button>
+        </div>
+      </div>
+
+      <!-- HOME -->
+      <div class="screen" id="S-home">
+        <div class="topbar"><div class="wm">Curiouser</div><div class="tb-r">Mon 21 Apr</div></div>
+        <div class="sbody"><div class="scontent">
+          <div class="card">
+            <div style="font-size:10px;color:var(--cm);margin-bottom:4px;text-transform:uppercase;letter-spacing:1px;font-weight:700">Today's Shift</div>
+            <div style="font-weight:700;font-size:15px">MML Class — Curiouser</div>
+            <div style="font-size:12px;color:var(--cm);margin-top:3px">09:30–13:00 · Mon 21 Apr</div>
+          </div>
+          <div id="S-cs1">
+            <div style="padding:14px 14px 8px;text-align:center;font-size:11px;color:var(--cm);font-weight:600">Not yet clocked in</div>
+            <div style="padding:0 14px 12px"><button class="btn bg-btn" style="font-size:17px;padding:19px" onclick="Sclockin()">Clock In</button></div>
+          </div>
+          <div id="S-cs2" style="display:none">
+            <div class="bigtime" id="S-ct">09:30</div>
+            <div class="timesub">Clocked in</div>
+            <div class="b2">
+              <button class="btn bt-btn" onclick="Sbreak()">Start Lunch Break</button>
+              <button class="btn br-btn" onclick="Sclockout()">Clock Out</button>
+            </div>
+          </div>
+          <div id="S-cs3" style="display:none">
+            <div class="bigtime" style="color:var(--gold)" id="S-bt">00:00</div>
+            <div class="timesub">On lunch break</div>
+            <div style="padding:4px 14px 14px"><button class="btn bg-btn" onclick="Sresume()">Resume Work</button></div>
+          </div>
+          <div id="S-cs4" style="display:none">
+            <div class="card">
+              <div style="font-size:10px;color:var(--cm);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;font-weight:700">Shift Summary</div>
+              <div class="srow"><span class="sk">Clocked In</span><span class="sv">09:30</span></div>
+              <div class="srow"><span class="sk">Clocked Out</span><span class="sv">15:00</span></div>
+              <div class="srow"><span class="sk">Break Duration</span><span class="sv">30 min</span></div>
+              <div class="srow"><span class="sk">Total Hours</span><span class="sv" style="color:var(--gold);font-size:15px">5h 00min</span></div>
+            </div>
+          </div>
+          <div class="sec">This Week</div>
+          <div class="row" onclick="Ss('S-rota')"><span class="rt">Mon</span><span class="rn">MML Class · Curiouser</span><span class="rp">09:30</span></div>
+          <div class="row" onclick="Ss('S-rota')"><span class="rt">Wed</span><span class="rn">St Mary Class</span><span class="rp">11:00</span></div>
+          <div class="row" onclick="Ss('S-rota')"><span class="rt">Fri</span><span class="rn">MML Class · Curiouser</span><span class="rp">09:30</span></div>
+        </div></div>
+        <div class="nav">
+          <div class="ni on" onclick="Ss('S-home')"><div class="ni-icon">🏠</div><div class="ni-lbl">Home</div></div>
+          <div class="ni" onclick="Ss('S-rota')"><div class="ni-icon">📅</div><div class="ni-lbl">Rota</div></div>
+          <div class="ni" onclick="Ss('S-attend')"><div class="ni-icon">⏱</div><div class="ni-lbl">My Hours</div></div>
+        </div>
+      </div>
+
+      <!-- ROTA -->
+      <div class="screen" id="S-rota">
+        <div class="topbar"><div class="wm">Curiouser</div><div class="tb-r">Full Rota</div></div>
+        <div class="sbody"><div class="scontent">
+          <div class="wnav">
+            <button class="warr" onclick="Swchg(-1)">‹</button>
+            <div class="wrange" id="S-wrange">21–27 Apr 2026</div>
+            <button class="warr" onclick="Swchg(1)">›</button>
+          </div>
+          <div class="wgrid" id="S-wgrid"></div>
+          <div class="sbar">
+            <div class="schip"><span class="dot da"></span>Mrinal — Holiday</div>
+            <div class="schip"><span class="dot dg"></span>Hannah — Part-time</div>
+          </div>
+          <div id="S-tl"></div>
+          <div class="sec">Reception Rota</div>
+          <div class="row"><span class="rt">09:00</span><span class="rn">Tiger</span><span class="rp">09:00–13:30</span></div>
+          <div class="row"><span class="rt">13:30</span><span class="rn">Joe</span><span class="rp">13:30–14:30</span></div>
+          <div class="sec">Lunch Rota</div>
+          <div class="row"><span class="rt">12:30</span><span class="rn">Margot, Joe, Hannah</span><span class="rp">–13:30</span></div>
+        </div></div>
+        <div class="nav">
+          <div class="ni" onclick="Ss('S-home')"><div class="ni-icon">🏠</div><div class="ni-lbl">Home</div></div>
+          <div class="ni on" onclick="Ss('S-rota')"><div class="ni-icon">📅</div><div class="ni-lbl">Rota</div></div>
+          <div class="ni" onclick="Ss('S-attend')"><div class="ni-icon">⏱</div><div class="ni-lbl">My Hours</div></div>
+        </div>
+      </div>
+
+      <!-- MY HOURS -->
+      <div class="screen" id="S-attend">
+        <div class="topbar"><div class="wm">Curiouser</div><div class="tb-r">My Hours</div></div>
+        <div class="sbody"><div class="scontent">
+          <div class="card">
+            <div style="font-size:10px;color:var(--cm);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;font-weight:700">This Week</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div><div style="font-size:22px;font-weight:700;color:var(--gold)">14h</div><div style="font-size:10px;color:var(--cm)">Hours Worked</div></div>
+              <div><div style="font-size:22px;font-weight:700;color:var(--green)">3/3</div><div style="font-size:10px;color:var(--cm)">Shifts Done</div></div>
+            </div>
+          </div>
+          <div class="sec">My Attendance Log</div>
+          <div class="arow"><div class="atop"><div class="an">Mon 21 Apr</div><span class="badge bg">On Time</span></div><div class="adets"><div class="ait">In: <b>09:30</b></div><div class="ait">Out: <b>15:00</b></div><div class="ait">Break: <b>30m</b></div><div class="ait">Total: <b>5h 00m</b></div></div></div>
+          <div class="arow"><div class="atop"><div class="an">Wed 16 Apr</div><span class="badge br">Late</span></div><div class="adets"><div class="ait">In: <b>11:18</b></div><div class="ait">Out: <b>14:00</b></div><div class="ait">Break: <b>0m</b></div><div class="ait">Total: <b>2h 42m</b></div></div></div>
+          <div class="arow"><div class="atop"><div class="an">Mon 14 Apr</div><span class="badge bg">On Time</span></div><div class="adets"><div class="ait">In: <b>09:28</b></div><div class="ait">Out: <b>15:00</b></div><div class="ait">Break: <b>30m</b></div><div class="ait">Total: <b>5h 02m</b></div></div></div>
+        </div></div>
+        <div class="nav">
+          <div class="ni" onclick="Ss('S-home')"><div class="ni-icon">🏠</div><div class="ni-lbl">Home</div></div>
+          <div class="ni" onclick="Ss('S-rota')"><div class="ni-icon">📅</div><div class="ni-lbl">Rota</div></div>
+          <div class="ni on" onclick="Ss('S-attend')"><div class="ni-icon">⏱</div><div class="ni-lbl">My Hours</div></div>
+        </div>
+      </div>
+    </div><!-- /device S -->
+  </div>
+
+</div><!-- /stage -->
+
+<script>
+// ===== SHARED DATA =====
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const rotaData = {
+  1:[{t:'09:30',n:'Baby Art',p:'Tegan, Erry',l:'Curiouser',c:'c1'},{t:'11:00',n:'MML Class',p:'Hannah, Joe',l:'Curiouser',c:'c1'},{t:'09:30',n:'Baby Music',p:'Joe, George',l:'Harmony',c:'c2'},{t:'15:30',n:'Drama 2–4',p:'Joe, Tegan',l:'Discovery',c:'c3'},{t:'15:25',n:'Science 3–4',p:'Tegan',l:'Creativity',c:'c4'}],
+  2:[{t:'09:30',n:'MML Class',p:'Erry, Hannah',l:'Curiouser',c:'c1'},{t:'11:00',n:'Baby Music',p:'Joe',l:'Harmony',c:'c2'},{t:'14:30',n:'Cooking 2–4',p:'Margot',l:'Creativity',c:'c4'}],
+  3:[{t:'11:00',n:'St Mary Class',p:'Tegan, Erry',l:'External',c:'c3'},{t:'15:25',n:'Science 5–6',p:'Tegan',l:'Creativity',c:'c4'},{t:'16:00',n:'Drama & Science',p:'',l:'Discovery',c:'c3 cx',x:true}],
+  4:[{t:'11:00',n:'MML Class',p:'Hannah, Erry',l:'Curiouser',c:'c1'},{t:'09:30',n:'Baby Music',p:'Joe, George',l:'Harmony',c:'c2'},{t:'15:30',n:'Drama 2–4',p:'Joe, Tegan',l:'Discovery',c:'c3'},{t:'16:15',n:'French 2–3',p:'Margot',l:'Discovery',c:'c3'}],
+  5:[{t:'09:30',n:'Baby Art',p:'Tegan',l:'Curiouser',c:'c1'},{t:'11:00',n:'MML Class',p:'Hannah, Joe',l:'Curiouser',c:'c1'},{t:'16:15',n:'Cooking 4–6',p:'Tegan',l:'Creativity',c:'c4'}],
+  6:[],0:[]
+};
+
+function buildWCal(prefix, offset, selDay) {
+  const base = new Date(2026,3,20); // Sun before Mon 21 Apr
+  base.setDate(base.getDate() + offset*7);
+  const start = new Date(base); start.setDate(start.getDate() - start.getDay() + 1); // Monday
+  const end = new Date(start); end.setDate(end.getDate()+6);
+  document.getElementById(prefix+'-wrange').textContent = `${start.getDate()} ${MONTHS[start.getMonth()]} – ${end.getDate()} ${MONTHS[end.getMonth()]} ${end.getFullYear()}`;
+  const g = document.getElementById(prefix+'-wgrid'); g.innerHTML = '';
+  for(let i=0;i<7;i++){
+    const d=new Date(start); d.setDate(d.getDate()+i);
+    const di=(i+1)%7;
+    const has=(rotaData[i+1]||[]).length>0;
+    const el=document.createElement('div');
+    el.className='wd'+(selDay===i?' sel':'');
+    el.innerHTML=`<div class="wdl">${DAYS[(i+1)%7].slice(0,1)}</div><div class="wdn">${d.getDate()}</div>${has?'<div class="wdot"></div>':'<div style="height:4px"></div>'}`;
+    const ci=i;
+    el.onclick=()=>{document.querySelectorAll('#'+prefix+'-wgrid .wd').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');buildTL(prefix,ci+1);};
+    g.appendChild(el);
+  }
+  buildTL(prefix, selDay+1);
+}
+
+function buildTL(prefix, dayIdx) {
+  const shifts = rotaData[dayIdx]||[];
+  const c = document.getElementById(prefix+'-tl');
+  if(!shifts.length){c.innerHTML='<div style="text-align:center;padding:20px 14px;color:var(--cm);font-size:13px">No shifts scheduled</div>';return;}
+  let h='<div class="tl">';
+  shifts.forEach(s=>{
+    h+=`<div class="tslot"><div class="ttime">${s.t}</div><div class="tline"><div class="tdot"></div><div class="tvl"></div></div><div class="tev ${s.c}" onclick="void(0)"><div class="tt">${s.n}${s.x?' <span style=\'color:var(--terra)\'>✕</span>':''}</div><div class="tm">${s.l}${s.p?' · '+s.p:''}</div></div></div>`;
+  });
+  h+='</div>';
+  c.innerHTML=h;
+}
+
+// ===== ADMIN =====
+let Awo=0,Asd=0;
+function As(id){
+  document.querySelectorAll('#A .screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='A-rota') buildWCal('A',Awo,Asd);
+}
+function Atoast(m){const t=document.getElementById('A-toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+function Adetail(n,t,l,ty,p,a,st){
+  document.getElementById('A-dtitle').textContent=n;
+  document.getElementById('A-dc').textContent=n;
+  document.getElementById('A-dt').textContent=t;
+  document.getElementById('A-dl').textContent=l;
+  document.getElementById('A-dty').textContent=ty;
+  document.getElementById('A-dp').textContent=p;
+  document.getElementById('A-da').textContent=a;
+  const s=document.getElementById('A-ds');
+  s.innerHTML=st==='Active'?'<span class="badge bg">Active</span>':st==='Cancelled'?'<span class="badge br">Cancelled</span>':`<span class="badge bgy">${st}</span>`;
+  document.getElementById('A-detail').classList.add('open');
+}
+function Awchg(d){Awo+=d;buildWCal('A',Awo,Asd);}
+function Atogcb(r){const c=r.querySelector('.cb');c.classList.toggle('on');c.textContent=c.classList.contains('on')?'✓':'';}
+function Atogperm(){const p=document.getElementById('A-perm');p.style.display=p.style.display==='none'?'block':'none';}
+function Atogtog(el){el.classList.toggle('on');el.classList.toggle('off');el.querySelector('.tthumb').style.left=el.classList.contains('on')?'20px':'3px';}
+
+// ===== FREELANCER =====
+let Fwo=0,Fsd=0,Fbi,Fbs=0;
+function Fs(id){
+  document.querySelectorAll('#F .screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='F-rota') buildWCal('F',Fwo,Fsd);
+}
+function Ftoast(m){const t=document.getElementById('F-toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+function Fwchg(d){Fwo+=d;buildWCal('F',Fwo,Fsd);}
+function Ftogtog(el){el.classList.toggle('on');el.classList.toggle('off');el.querySelector('.tthumb').style.left=el.classList.contains('on')?'20px':'3px';}
+function Fclockin(){document.getElementById('F-cs1').style.display='none';document.getElementById('F-cs2').style.display='block';Ftoast('Clocked in at 09:31');}
+function Fbreak(){document.getElementById('F-cs2').style.display='none';document.getElementById('F-cs3').style.display='block';Fbs=0;Fbi=setInterval(()=>{Fbs++;const m=String(Math.floor(Fbs/60)).padStart(2,'0'),s=String(Fbs%60).padStart(2,'0');document.getElementById('F-bt').textContent=m+':'+s;},1000);}
+function Fresume(){clearInterval(Fbi);document.getElementById('F-cs3').style.display='none';document.getElementById('F-cs2').style.display='block';Ftoast('Break ended — back on shift');}
+function Fclockout(){document.getElementById('F-cs2').style.display='none';document.getElementById('F-cs4').style.display='block';Ftoast('Clocked out — great shift!');}
+
+// ===== STAFF =====
+let Swo=0,Ssd=0,Sbi,Sbs=0;
+function Ss(id){
+  document.querySelectorAll('#S .screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='S-rota') buildWCal('S',Swo,Ssd);
+}
+function Stoast(m){const t=document.getElementById('S-toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+function Swchg(d){Swo+=d;buildWCal('S',Swo,Ssd);}
+function Sclockin(){document.getElementById('S-cs1').style.display='none';document.getElementById('S-cs2').style.display='block';Stoast('Clocked in at 09:30');}
+function Sbreak(){document.getElementById('S-cs2').style.display='none';document.getElementById('S-cs3').style.display='block';Sbs=0;Sbi=setInterval(()=>{Sbs++;const m=String(Math.floor(Sbs/60)).padStart(2,'0'),s=String(Sbs%60).padStart(2,'0');document.getElementById('S-bt').textContent=m+':'+s;},1000);}
+function Sresume(){clearInterval(Sbi);document.getElementById('S-cs3').style.display='none';document.getElementById('S-cs2').style.display='block';Stoast('Break ended — resuming shift');}
+function Sclockout(){document.getElementById('S-cs2').style.display='none';document.getElementById('S-cs4').style.display='block';Stoast('Clocked out — see you next time!');}
+</script>
+</body>
+</html>
