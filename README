@@ -1,0 +1,11 @@
+# Curiouser Staff & Rota Management App
+
+A smart, flexible scheduling system designed for modern teams that don’t fit into traditional shift structures.
+
+Built for Curiouser, this app streamlines how freelance facilitators, part-time, and full-time staff are managed across classes, parties, events, and camps. Instead of fixed schedules, shifts are created on demand — and the app handles the entire workflow from availability checking to assignment and tracking.
+
+Admins can create shifts, select freelancers to check availability, and send instant requests. Freelancers receive notifications and can accept, decline, or respond later within a deadline. Once confirmed, everything is automatically reflected in the rota.
+
+The platform also provides a clear, real-time rota view, attendance tracking, and role-based permissions — ensuring everyone sees exactly what they need.
+
+This project is designed to make flexible workforce management simple, efficient, and scalable. :contentReference[oaicite:0]{index=0}
